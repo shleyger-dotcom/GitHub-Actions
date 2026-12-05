@@ -1,0 +1,17 @@
+{
+  "description": "Check a GitHub Actions workflow file right after Claude edits it",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/check-workflow.sh\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

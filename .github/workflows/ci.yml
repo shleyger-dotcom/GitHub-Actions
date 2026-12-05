@@ -1,0 +1,103 @@
+# CI for a Claude Code plugin: manifest check, portability checks,
+# tests on Linux, macOS and Windows, secret scan.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Validate plugin
+        run: claude plugin validate .
+      # !cancelled(): run every check even if an earlier one failed, to show all problems in one run.
+      - name: Check line endings (CRLF breaks bash on Linux and macOS)
+        if: ${{ !cancelled() }}
+        run: |
+          if git ls-files --eol | grep -E 'i/(crlf|mixed)'; then
+            echo "Files above have CRLF or mixed line endings. Add .gitattributes and renormalize." >&2
+            exit 1
+          fi
+      - name: Check executable bit on shell scripts
+        if: ${{ !cancelled() }}
+        run: |
+          bad=$(git ls-files -s '*.sh' | awk '$1 != "100755" { print $4 }')
+          if [ -n "$bad" ]; then
+            echo "Not executable (fix: git update-index --chmod=+x <file>):" >&2
+            echo "$bad" >&2
+            exit 1
+          fi
+      - name: Lint shell scripts
+        if: ${{ !cancelled() }}
+        run: git ls-files -z '*.sh' | xargs -0 -r shellcheck
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash # Git Bash on Windows, the same shell Claude Code uses there
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - name: Check JSON files
+        run: git ls-files -z '*.json' | xargs -0 node -e 'for (const f of process.argv.slice(1)) JSON.parse(require("fs").readFileSync(f, "utf8"))'
+      - name: Node tests
+        if: ${{ !cancelled() && hashFiles('package.json') != '' }}
+        run: |
+          npm ci
+          npm test
+      - uses: actions/setup-python@v7
+        if: ${{ !cancelled() && hashFiles('**/test_*.py', '**/*_test.py') != '' }}
+        with:
+          python-version: "3.13"
+      - name: Python tests
+        if: ${{ !cancelled() && hashFiles('**/test_*.py', '**/*_test.py') != '' }}
+        run: |
+          if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+          python -m pip install pytest
+          python -m pytest
+      - name: Shell tests
+        if: ${{ !cancelled() }}
+        run: |
+          for t in tests/*.sh; do
+            [ -e "$t" ] || continue
+            echo "== $t"
+            bash "$t"
+          done
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # scan the full history, not only the last commit
+      - name: Install gitleaks
+        env:
+          VERSION: 8.30.1
+        working-directory: ${{ runner.temp }}
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}"
+          curl -sSfLO "${base}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          curl -sSfLO "${base}/gitleaks_${VERSION}_checksums.txt"
+          sha256sum --check --ignore-missing "gitleaks_${VERSION}_checksums.txt"
+          tar -xzf "gitleaks_${VERSION}_linux_x64.tar.gz" gitleaks
+      - name: Scan for secrets
+        run: ${{ runner.temp }}/gitleaks git --redact --verbose .
