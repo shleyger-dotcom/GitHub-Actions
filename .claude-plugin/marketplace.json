@@ -1,0 +1,14 @@
+{
+  "name": "shleyger-plugins",
+  "description": "Claude Code plugins by shleyger-dotcom.",
+  "owner": {
+    "name": "shleyger-dotcom"
+  },
+  "plugins": [
+    {
+      "name": "github-action",
+      "source": "./",
+      "description": "Create, check and fix GitHub Actions workflows."
+    }
+  ]
+}

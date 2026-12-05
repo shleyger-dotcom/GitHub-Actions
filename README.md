@@ -19,7 +19,22 @@ A Claude Code plugin that creates, checks and fixes GitHub Actions workflows.
 
 ## Installation
 
-The repository is private. You need access to it.
+The repository is private. You need access to it. This repository is also a plugin marketplace named `shleyger-plugins`.
+
+Install from the marketplace (PowerShell or Git Bash, two commands):
+
+```powershell
+claude plugin marketplace add shleyger-dotcom/GitHub-Actions
+claude plugin install github-action@shleyger-plugins
+```
+
+Or in one step from inside a Claude Code session (Claude Code 2.1.275 or later):
+
+```text
+/plugin install github-action --marketplace shleyger-dotcom/GitHub-Actions
+```
+
+To develop the plugin, load it from a local clone instead:
 
 1. Clone the repository (PowerShell or Git Bash):
 
@@ -83,6 +98,7 @@ bash tests/test-check-workflow.sh
 ## Files
 
 - `skills/github-action/SKILL.md`: the skill.
+- `.claude-plugin/marketplace.json`: the marketplace manifest.
 - `hooks/hooks.json`: the hook that runs after `Write` and `Edit`.
 - `scripts/check-workflow.sh`: the check script.
 - `config/zizmor.yml`: the default `zizmor` policy. It allows version tags for `actions/*`, `github/*` and `dependabot/*`. A `zizmor.yml` in your project replaces it.
