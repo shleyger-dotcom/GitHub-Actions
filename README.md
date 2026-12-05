@@ -15,6 +15,7 @@ A Claude Code plugin that creates, checks and fixes GitHub Actions workflows.
 - [Claude Code](https://code.claude.com)
 - Git
 - Windows only: Git Bash. Claude Code runs the hook in it.
+- Optional: the `new-project` skill (a personal skill in `~/.claude/skills/new-project/`). It creates the first `ci.yml` from a template. Without it, this plugin still checks and fixes workflows, but it does not create them.
 - Optional: `actionlint`, `zizmor`, `shellcheck`, `gitleaks`, `gh` (GitHub CLI). The plugin works without them, with fewer checks.
 
 ## Installation

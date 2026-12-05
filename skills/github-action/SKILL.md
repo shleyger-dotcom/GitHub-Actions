@@ -1,6 +1,6 @@
 ---
 name: github-action
-description: Create, check and fix GitHub Actions workflows (.github/workflows/*.yml), end to end. Use when the user asks for CI, a GitHub Action, a workflow, "проверь workflow", "сделай CI", "CI упал", "почему красный", "github actions", or edits a workflow file. Also runs as /github-action.
+description: Create, check and fix GitHub Actions workflows (.github/workflows/*.yml), end to end. Use when the user asks for CI, a GitHub Action, a workflow, "проверь workflow", "сделай CI", "CI упал", "почему красный", "github actions", or edits a workflow file. Not for starting a new project: the new-project skill does that first. Also runs as /github-action.
 argument-hint: "[check | fix]"
 ---
 
@@ -13,12 +13,14 @@ Arguments: none = full cycle, `check` = steps 1-3 only (no edits), `fix` = steps
 
 1. **Scout.** Run `git rev-parse --is-inside-work-tree`. If it fails, follow the git rules in the global CLAUDE.md. List `.github/workflows/*.yml`.
 2. **Create if missing.** No `ci.yml`: invoke the `new-project` skill. It owns the CI templates. Do not write a second copy of them.
+   - If `new-project` already ran in this session, skip this step.
+   - If `new-project` is not installed, say so and ask the user what to do. Do not write a workflow from memory.
 3. **Check.** Run `"${CLAUDE_PLUGIN_ROOT}/scripts/check-workflow.sh" .github/workflows/*.yml`.
    - Exit 2 = errors. Printed warnings = advice, report them.
    - `actionlint` and `zizmor` are optional. If the script says one is missing, say so in the report. Ask before installing anything.
 4. **Fix.** Change only the lines that cause an error. Do not change action versions or the gitleaks step from the templates. Repeat step 3. Stop after 3 rounds and show the user what remains.
 5. **Local run (optional).** If `act` is installed and Docker runs, run `act -l`, then the main job. If not, skip and say so.
-6. **Commit locally.** Run `git status`. Add only workflow files and files of this task. Author is shleyger-dotcom. English message. Never `git add -A` if secrets or extra files appear.
+6. **Commit locally.** Run `git status`. Add only workflow files and files of this task. Author is shleyger-dotcom. English message. Never `git add -A` if secrets or extra files appear. If `new-project` already committed `ci.yml` and nothing changed since, make no second commit.
 7. **Report.** Three lines: checked, fixed, skipped. Name any file or step you did not verify.
 
 ## Hard stops (ask the user first)
