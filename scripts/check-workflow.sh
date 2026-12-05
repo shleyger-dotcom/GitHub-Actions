@@ -5,6 +5,7 @@
 #            workflow with errors: then it prints them to stderr and exits 2 so Claude sees them.
 # Exit codes: 0 = no errors, 2 = errors found.
 set -u
+here=$(cd "$(dirname "$0")" && pwd)
 
 files=()
 if [ $# -gt 0 ]; then
@@ -43,10 +44,24 @@ for f in "${files[@]}"; do
   fi
 
   if command -v zizmor >/dev/null 2>&1; then
-    out=$(zizmor "$f" 2>&1)
-    code=$?
-    # 11-14 = findings. 0 = clean. Other codes are tool errors: not a workflow problem.
-    if [ "$code" -ge 11 ] && [ "$code" -le 14 ]; then err "$out"; fi
+    case $f in
+      */.github/workflows/*) root=${f%/.github/workflows/*} ;;
+      *) root=. ;;
+    esac
+    if [ -f "$root/.github/zizmor.yml" ] || [ -f "$root/zizmor.yml" ]; then
+      out=$(zizmor "$f" 2>&1)
+      code=$?
+    else
+      out=$(zizmor --config "$here/../config/zizmor.yml" "$f" 2>&1)
+      code=$?
+    fi
+    # 13-14 = medium/high finding: error. 11-12 = info/low: warning. 0 = clean.
+    # Other codes are tool errors, not a workflow problem.
+    if [ "$code" -ge 13 ] && [ "$code" -le 14 ]; then
+      err "$out"
+    elif [ "$code" -ge 11 ] && [ "$code" -le 12 ]; then
+      warn "$f: zizmor found low-severity issues. Run 'zizmor $f' to see them."
+    fi
   else
     warn "zizmor is not installed: security check skipped."
   fi

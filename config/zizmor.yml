@@ -1,0 +1,9 @@
+# Default zizmor policy for check-workflow.sh. A project's own zizmor.yml replaces it.
+# Since zizmor 1.20.0 even first-party actions need a commit SHA. The CI templates use tags.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        actions/*: ref-pin
+        github/*: ref-pin
+        dependabot/*: ref-pin

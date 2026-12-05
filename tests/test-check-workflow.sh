@@ -42,9 +42,15 @@ hook "$tmp/readme.md";                     expect "hook: non-workflow path ignor
 hook "$tmp/.github/workflows/gone.yml";    expect "hook: missing file ignored" 0 $?
 echo '' | bash "$script" >/dev/null 2>&1;  expect "hook: empty stdin" 0 $?
 
+if command -v zizmor >/dev/null 2>&1; then
+  inj="$tmp/.github/workflows/inj.yml"
+  sed -e 's/on: push/on: issues/' -e 's/echo hi/echo "${{ github.event.issue.title }}"/' "$good" >"$inj"
+  bash "$script" "$inj" >/dev/null 2>&1;   expect "zizmor: template injection" 2 $?
+fi
+
 if command -v cygpath >/dev/null 2>&1; then
   win=$(cygpath -w "$no_perm" | sed 's/\\/\\\\/g') # escape like JSON does
   hook "$win";                             expect "hook: Windows-style path" 2 $?
 fi
 
-[ "$fails" -eq 0 ] && echo "all passed" || { echo "$fails failed"; exit 1; }
+if [ "$fails" -eq 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi
