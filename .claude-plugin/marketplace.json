@@ -8,7 +8,7 @@
     {
       "name": "github-action",
       "source": "./",
-      "description": "Create, check and fix GitHub Actions workflows."
+      "description": "Check and fix GitHub Actions workflows."
     }
   ]
 }

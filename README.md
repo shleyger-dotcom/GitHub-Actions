@@ -1,6 +1,6 @@
 # GitHub Actions plugin for Claude Code
 
-A Claude Code plugin that creates, checks and fixes GitHub Actions workflows.
+A Claude Code plugin that checks and fixes GitHub Actions workflows.
 
 ## What it does
 
@@ -9,13 +9,13 @@ A Claude Code plugin that creates, checks and fixes GitHub Actions workflows.
 - Checks for a missing `permissions:` block and for the `pull_request_target` trigger. Warns about a missing `timeout-minutes` and about actions pinned to a tag instead of a commit SHA.
 - Uses `actionlint` (syntax) and `zizmor` (security) when they are installed. It blocks on medium and high `zizmor` findings.
 - Never runs `git push`, installs tools or deletes files without your confirmation.
+- Does not write a new `ci.yml` from scratch. If a project has no workflow, Claude says so and asks you what to do.
 
 ## Requirements
 
 - [Claude Code](https://code.claude.com)
 - Git
 - Windows only: Git Bash. Claude Code runs the hook in it.
-- Optional: the `new-project` skill (a personal skill in `~/.claude/skills/new-project/`). It creates the first `ci.yml` from a template. Without it, this plugin still checks and fixes workflows, but it does not create them.
 - Optional: `actionlint`, `zizmor`, `shellcheck`, `gitleaks`, `gh` (GitHub CLI). The plugin works without them, with fewer checks.
 
 ## Installation
