@@ -20,7 +20,7 @@ A Claude Code plugin that checks and fixes GitHub Actions workflows.
 
 ## Installation
 
-The repository is private. You need access to it. This repository is also a plugin marketplace named `shleyger-plugins`.
+This repository is also a plugin marketplace named `shleyger-plugins`.
 
 Install from the marketplace (PowerShell or Git Bash, two commands):
 
